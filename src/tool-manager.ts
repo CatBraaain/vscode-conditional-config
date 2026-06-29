@@ -121,8 +121,8 @@ export class ToolManager {
       for (const [key, value] of Object.entries(newConfigItem)) {
         const oldValue = workspaceConfig.get(key);
         const mergedValue = deepmerge(oldValue, value);
-        Logger.debug(`Currently ${key} = ${JSON.stringify(mergedValue)}`);
-        if (JSON.stringify(mergedValue) === JSON.stringify(value)) {
+        Logger.debug(`Currently ${key} = ${JSON.stringify(oldValue)}`);
+        if (JSON.stringify(mergedValue) === JSON.stringify(oldValue)) {
           Logger.debug(`No need to set ${key} = ${JSON.stringify(mergedValue)}`);
           continue;
         }
