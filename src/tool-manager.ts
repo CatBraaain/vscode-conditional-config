@@ -121,14 +121,14 @@ export class ToolManager {
       for (const [key, value] of Object.entries(newConfigItem)) {
         const oldValue = workspaceConfig.get(key);
         const mergedValue = deepmerge(oldValue, value);
-        Logger.debug(`Currently ${key} = ${JSON.stringify(oldValue)}`);
+        Logger.debug(`Currently "${key}" = ${JSON.stringify(oldValue)}`);
         if (JSON.stringify(mergedValue) === JSON.stringify(oldValue)) {
-          Logger.debug(`No need to set ${key} = ${JSON.stringify(mergedValue)}`);
+          Logger.debug(`No need to set "${key}" = ${JSON.stringify(mergedValue)}`);
           continue;
         }
         try {
           await workspaceConfig.update(key, mergedValue, vscode.ConfigurationTarget.Global);
-          Logger.debug(`Set ${key} = ${JSON.stringify(mergedValue)}`);
+          Logger.debug(`Set "${key}" = ${JSON.stringify(mergedValue)}`);
         } catch (e) {
           Logger.warn(`${e as string}`);
         }
