@@ -1,3 +1,4 @@
+import { deepmerge } from "deepmerge-ts";
 import { execa, Result, ExecaError } from "execa";
 import * as vscode from "vscode";
 import { z } from "zod";
@@ -119,16 +120,17 @@ export class ToolManager {
     for (const newConfigItem of newConfigItems) {
       for (const [key, value] of Object.entries(newConfigItem)) {
         const oldValue = workspaceConfig.get(key);
-        Logger.debug(`Currently ${key} = ${JSON.stringify(oldValue)}`);
-        if (JSON.stringify(oldValue) !== JSON.stringify(value)) {
-          try {
-            await workspaceConfig.update(key, value, vscode.ConfigurationTarget.Global);
-            Logger.debug(`Set ${key} = ${JSON.stringify(value)}`);
-          } catch (e) {
-            Logger.warn(`${e as string}`);
-          }
-        } else {
-          Logger.debug(`No need to set ${key} = ${JSON.stringify(value)}`);
+        const mergedValue = deepmerge(oldValue, value);
+        Logger.debug(`Currently ${key} = ${JSON.stringify(mergedValue)}`);
+        if (JSON.stringify(mergedValue) === JSON.stringify(value)) {
+          Logger.debug(`No need to set ${key} = ${JSON.stringify(mergedValue)}`);
+          continue;
+        }
+        try {
+          await workspaceConfig.update(key, mergedValue, vscode.ConfigurationTarget.Global);
+          Logger.debug(`Set ${key} = ${JSON.stringify(mergedValue)}`);
+        } catch (e) {
+          Logger.warn(`${e as string}`);
         }
       }
     }
