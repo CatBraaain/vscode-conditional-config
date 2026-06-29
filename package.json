@@ -108,7 +108,7 @@
                 "propertyNames": {
                   "type": "string"
                 },
-                "additionalProperties": false,
+                "additionalProperties": {},
                 "description": "Config applied when condition is satisfied. (.e.g { 'oxc.enable': true })"
               },
               "else": {
@@ -117,7 +117,7 @@
                 "propertyNames": {
                   "type": "string"
                 },
-                "additionalProperties": false
+                "additionalProperties": {}
               }
             },
             "required": [

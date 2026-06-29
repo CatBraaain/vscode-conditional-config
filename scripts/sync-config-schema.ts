@@ -7,7 +7,7 @@ const packageJsonConfiguration = {
   properties: ConfigSchema.toJSONSchema({
     io: "input",
     override: (ctx) => {
-      if (ctx.jsonSchema.type === "object") {
+      if (ctx.jsonSchema.type === "object" && ctx.jsonSchema.properties) {
         ctx.jsonSchema.additionalProperties = false;
       }
     },
