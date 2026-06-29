@@ -1,0 +1,137 @@
+{
+  "name": "conditional-config",
+  "displayName": "Conditional Config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A VSCode extension for dynamically managing configuration based on conditional rules",
+  "categories": [
+    "Other",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "conditional",
+    "configuration",
+    "settings",
+    "workspace"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CatBraaain/vscode-conditional-config"
+  },
+  "publisher": "CatBraaain",
+  "type": "module",
+  "main": "./dist/prod/index.js",
+  "scripts": {
+    "build": "vp pack",
+    "build:test": "vp pack test/suite/*.test.ts -f cjs -d dist/test",
+    "check": "bun ci && vp check && bun run check:config-schema",
+    "check:config-schema": "bun run scripts/sync-config-schema.ts && git diff --exit-code package.json",
+    "install-extension": "bun run pack && code --install-extension dist/conditional-config.vsix --force",
+    "pack": "bun run build && vsce pack --allow-star-activation --out dist/conditional-config.vsix",
+    "publish": "az login --use-device-code && bun run build && vsce publish --azure-credential --allow-star-activation",
+    "test": "bun run build && bun run build:test && vscode-test"
+  },
+  "dependencies": {
+    "execa": "^9.6.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.0.1",
+    "@types/vscode": "^1.125.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^3.9.2",
+    "typescript": "^6.0.3",
+    "vite-plus": "^0.2.1"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "conditionalConfig.applyConditionalConfig",
+        "title": "Apply Configuration Rules",
+        "category": "Conditional Config"
+      }
+    ],
+    "configuration": {
+      "title": "Conditional Config",
+      "properties": {
+        "conditionalConfig.rules": {
+          "description": "Rule-based configuration",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Name for this rule",
+                "type": "string"
+              },
+              "condition": {
+                "description": "Conditions for applying config",
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "description": "Command(s) returning exit code 0 to enable rule. (.e.g, 'grep vite-plus package.json')",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "whenNot": {
+                    "description": "Command(s) returning exit code 1 to enable rule. (.e.g, 'npm ls biome')",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "then": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": false,
+                "description": "Config applied when condition is satisfied. (.e.g { 'oxc.enable': true })"
+              },
+              "else": {
+                "description": "Config applied when condition is not satisfied. (.e.g { 'oxc.enable': false })",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "then"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  },
+  "activationEvents": [
+    "*"
+  ],
+  "engines": {
+    "vscode": "^1.125.0"
+  }
+}
